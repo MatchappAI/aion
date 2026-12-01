@@ -973,3 +973,19 @@ body[data-outview="item"] .pstabs,body[data-psview="search"] .pstabs,body[data-p
 .note,.found li,.h2s{overflow-wrap:anywhere}
 .tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:600px){.tblw table{min-width:520px}}
+
+/* send to many at once (Outreach): one clear button, a plain preview, one confirm */
+.obulk-top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.obulk-top .note{margin:4px 0 0;max-width:560px}
+.obulk-btn{background:var(--ink);color:#fff;border-color:var(--ink);border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600}
+.obulk-status{margin:10px 0 6px;font-size:14px;line-height:1.5}.obulk-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bpd{width:min(640px,100%)}.bpd h3{font-size:15px;margin:0 0 6px}
+.bpday{border-top:1px solid var(--line);padding:10px 0}.bpday>summary{cursor:pointer;font-size:14px}
+.bplist{list-style:none;margin:8px 0 0;padding:0}.bprow{border-bottom:1px solid var(--line);padding:6px 0}
+.bprow summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13.5px}
+.bptime{min-width:86px;color:var(--mute);font-variant-numeric:tabular-nums}.bpwho{flex:1;min-width:160px}
+.bpmail{padding:8px 0 4px}.bpmail pre{white-space:pre-wrap;font:inherit;font-size:13.5px;line-height:1.5;margin:6px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.bpleft{border-top:1px solid var(--line);padding-top:10px}.bpleft ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.bpacts{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:-22px;background:var(--bg);padding:12px 0}
+.bpacts .obulk-btn{flex:1;min-width:180px;padding:12px 20px;font-size:15px}
+@media (max-width:600px){.obulk-btn{width:100%}.bptime{min-width:0}}

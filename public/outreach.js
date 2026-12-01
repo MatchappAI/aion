@@ -63,6 +63,7 @@ async function draw() {
       return `<button class="inbox ${O.inbox === x.email ? 'on' : ''}" data-inbox="${esc(x.email)}" title="Show only ${esc(x.email)}"><b>✉ ${esc(x.email)}</b><span>${x.acc ? x.acc.error ? 'needs reconnect' : 'connected' : 'not connected'}${S.settings.defaultSender === x.email ? ' · default' : ''}</span><span>${rep ? `<em>${rep} repl${rep === 1 ? 'y' : 'ies'}</em> · ` : ''}${todo} to approve · ${wait} waiting</span></button>`; }).join('')}</div>
     ${O.embedded ? '' : how('save firms under Firms below and press Write outreach there. AION writes a first email, two follow-ups, a letter, call notes and a discreet note for their shared inbox for each from every signal it has. You edit, pick the inbox, and approve each send. Replies are checked every 10 minutes; a “no thanks” is never emailed again.')}
     ${setupGaps.length ? `<p class="warnline" data-testid="out-setup-gap">Before you can send: ${setupGaps.join(' and ')} under <span class="link" id="oopenset">Inboxes and settings</span> below.</p>` : ''}
+    ${bulkCard(S)}
     ${!B0.length ? '<p class="note" data-testid="out-empty">No outreach yet. When you press Write outreach on a firm, its drafts, sends and replies show up here.</p>' : ''}
     ${B0.length ? '' : '<!--'}<details class="card odet" data-testid="out-results" ${O.embedded ? '' : 'open'}><summary class="h2">Results <span class="h2s">from what actually happened in Gmail and your marks</span></summary>
       <div class="ostats">${[[T.contacted, 'contacted'], [T.replied, 'replied'], [T.rate == null ? '—' : `${T.rate}%`, 'reply rate'], [T.interested, 'interested'], [T.calls, 'calls booked'], [T.optedOut, 'said no thanks'], [T.bounced, 'bounced']].map(([v, l]) => `<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>
@@ -91,6 +92,7 @@ async function draw() {
         <label class="wide">Your background <span class="note">one line; notes may say this about you and nothing more</span><input name="background" value="${esc(S.settings.background || '')}" data-testid="out-background"></label>
         <label class="wide">How a deal would be paid for <span class="note">used only in letters, call notes and replies to an interested owner, never in a first email; never says money is already committed</span><input name="funding" value="${esc(S.settings.funding || '')}" data-testid="out-funding"></label>
         <label>Daily limit per sender<input name="dailyCap" inputmode="numeric" value="${esc(S.settings.dailyCap)}"></label><label>Daily limit, all inboxes together (0 = none)<input name="dailyCapAll" inputmode="numeric" value="${esc(S.settings.dailyCapAll ?? 0)}"></label>
+        <label>Most emails a day when scheduling many<input name="dailyLimit" inputmode="numeric" value="${esc(S.settings.dailyLimit ?? 45)}" data-testid="out-daily-limit"></label>
         <label>Follow-ups after (days)<input name="followUpDays" value="${esc(S.settings.followUpDays.join(', '))}"></label>
         <div class="wide"><button type="submit">Save</button> <span class="note">${S.suppressed} address${S.suppressed === 1 ? '' : 'es'} asked not to be contacted</span></div>
       </form>
@@ -101,12 +103,68 @@ async function draw() {
   $$('[data-open]').forEach(el => el.onclick = () => { O.view = 'item'; O.id = el.dataset.open; O.kind = null; O.queue = reviews.some(x => x.id === el.dataset.open) ? reviews.map(x => x.id) : null; draw(); }); // a draft opened from the list still shows “1 of N”
   $$('[data-write]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const [search, entity] = b.dataset.write.split('|'); b.disabled = true; b.textContent = 'Writing…'; try { const r = await api('outreach/create', { search, entity }); O.view = 'item'; O.id = r.id; O.kind = 'email'; draw(); } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = 'Write outreach'; } });
   q('#oopenset') && (q('#oopenset').onclick = () => { const d = q('[data-testid="out-senders"]'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  q('#obulk') && (q('#obulk').onclick = guardEl(openBulk));
+  q('#opause') && (q('#opause').onclick = async () => { try { await api('outreach/pause-all', { paused: !S.bulk.paused }); toast(S.bulk.paused ? 'Sending again' : 'Paused: nothing goes out until you press Resume'); } catch (e) { toast(e.message, 'err'); } draw(); });
+  q('#ocancelall') && (q('#ocancelall').onclick = async () => { if (!confirm(`Cancel all ${S.bulk.scheduled} scheduled emails? Your drafts stay; nothing is sent.`)) return; try { const r = await api('outreach/unschedule-all', {}); toast(`Cancelled ${r.cancelled} scheduled email${r.cancelled === 1 ? '' : 's'}`); } catch (e) { toast(e.message, 'err'); } draw(); });
   q('#oqueue') && (q('#oqueue').onclick = () => { O.queue = reviews.map(x => x.id); O.view = 'item'; O.id = O.queue[0]; O.kind = null; draw(); });
   $$('[data-conn]').forEach(b => b.onclick = async () => { try { const r = await api('outreach/connect', { email: b.dataset.conn }); if (r.url) { window.open(r.url, '_blank'); toast(`Sign in as ${b.dataset.conn} in the browser tab and allow Gmail and Calendar, then come back.`); pollAccounts(); } else draw(); } catch (e) { toast(e.message, 'err'); } });
   $$('[data-disc]').forEach(b => b.onclick = async () => { if (!confirm(`Disconnect ${b.dataset.disc}? AION won’t be able to send from it or see replies.`)) return; try { await api('outreach/disconnect', { email: b.dataset.disc }); } catch (e) { toast(e.message, 'err'); } draw(); });
   $$('[data-default]').forEach(b => b.onclick = async () => { try { await api('outreach/settings', { defaultSender: b.dataset.default }); } catch (e) { toast(e.message, 'err'); } draw(); });
   q('#oset').onsubmit = async ev => { ev.preventDefault(); const f = new FormData(ev.target); try { await api('outreach/settings', { ...Object.fromEntries(f), followUpDays: String(f.get('followUpDays')).split(/[ ,]+/).filter(Boolean).map(Number) }); toast('Saved'); draw(); } catch (e) { toast(e.message, 'err'); } };
   if (writing.length) O.timer = setTimeout(draw, 3000);
+}
+
+// ---------- send to many at once: one button, a plain preview, one confirm ----------
+const dayName = (iso, tz) => new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', timeZone: tz });
+const timeIn = (iso, tz) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz, timeZoneName: 'short' });
+// "tomorrow", "Wednesday", "Dec 14": the day a scheduled batch goes out, in words
+function dayWord(key) {
+  const [y, m, d] = key.split('-').map(Number), t = new Date(y, m - 1, d), today = new Date(); today.setHours(0, 0, 0, 0);
+  const n = Math.round((t - today) / 864e5);
+  return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 7 ? t.toLocaleDateString(undefined, { weekday: 'long' }) : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+function bulkCard(S) {
+  const B = S.bulk || { ready: 0, scheduled: 0, days: [] };
+  if (!B.ready && !B.scheduled) return '';
+  const line = B.days.slice(0, 4).map(x => `${x.n} ${dayWord(x.day)}`).join(', ') + (B.days.length > 4 ? '…' : '');
+  return `<section class="card obulk" data-testid="out-bulk-card">
+    ${B.ready ? `<div class="obulk-top"><div><h2 class="h2">Ready to send <span class="h2s">${B.ready}</span></h2><p class="note">AION spreads them out: up to ${B.dailyLimit} a day, weekdays during working hours, follow-ups on their own. You see every email before anything is scheduled.</p></div>
+      <button id="obulk" class="obulk-btn" data-testid="out-bulk">Approve &amp; schedule all (${B.ready})</button></div>` : ''}
+    ${B.scheduled ? `<p class="obulk-status" data-testid="out-bulk-status">${B.paused ? '<b>Paused.</b> Nothing goes out until you press Resume. ' : `<b>Scheduled:</b> ${esc(line)}. `}Replies stop follow-ups automatically.</p>
+      <div class="obulk-acts"><button class="ghost sm" id="opause" data-testid="out-pause">${B.paused ? 'Resume' : 'Pause all'}</button><button class="ghost sm" id="ocancelall" data-testid="out-cancel-all">Cancel all</button></div>` : ''}
+  </section>`;
+}
+// one click at a time on a button (a second click while the first is still working does nothing)
+const guardEl = fn => async ev => { const el = ev.currentTarget; if (el.disabled) return; el.disabled = true; try { await fn(ev); } finally { el.disabled = false; } };
+async function openBulk() {
+  let P; try { P = await api('outreach/bulk-preview', {}); } catch (e) { return toast(e.message, 'err'); }
+  const tz = P.tz, dayList = P.days, n = P.entries.length;
+  const kindWord = k => k === 'email' ? 'First email' : k === 'followup1' ? 'Follow-up 1' : 'Follow-up 2';
+  const rows = day => P.entries.filter(x => x.day === day).map(x => `<li class="bprow"><details><summary><span class="bptime">${esc(timeIn(x.at, tz))}</span><span class="bpwho"><b>${esc(x.toName || x.to)}</b> · ${esc(x.name)}</span><span class="note">${kindWord(x.kind)}</span></summary>
+      <div class="bpmail"><p class="note">To ${esc(x.to)} · from ${esc(x.from)}</p><p><b>${esc(x.subject)}</b></p><pre>${esc(x.body)}</pre><span class="link" data-bpedit="${esc(x.id)}" data-kind="${esc(x.kind)}">Edit</span></div></details></li>`).join('');
+  const box = document.createElement('div');
+  box.className = 'scrim'; box.id = 'obulkdlg';
+  box.innerHTML = `<div class="drawer bpd" role="dialog" aria-modal="true" aria-label="Schedule emails" tabindex="-1" data-testid="out-bulk-preview">
+    <h2 class="h2">${n ? `Schedule ${P.totals.emails} email${P.totals.emails === 1 ? '' : 's'}${P.totals.followups ? ` and ${P.totals.followups} follow-up${P.totals.followups === 1 ? '' : 's'}` : ''}` : 'Nothing to schedule yet'}</h2>
+    ${n ? `<p class="lede2" data-testid="out-bulk-summary">Up to ${P.dailyLimit} a day, over ${dayList.length} weekday${dayList.length === 1 ? '' : 's'} (${esc(dayName(P.entries[0].at, tz))} to ${esc(dayName(P.entries.at(-1).at, tz))}), between ${P.hours[0] % 12 || 12} ${P.hours[0] < 12 ? 'AM' : 'PM'} and ${P.hours[1] % 12 || 12} ${P.hours[1] < 12 ? 'AM' : 'PM'}, a few minutes apart. If someone replies or says no thanks, nothing more goes to them.</p>` : '<p class="lede2">Every draft below needs a personal detail first.</p>'}
+    ${P.notes.map(t => `<p class="warnline">${esc(t)}</p>`).join('')}
+    ${dayList.map((d, i) => `<details class="bpday" ${i === 0 ? 'open' : ''}><summary><b>${esc(dayName(P.entries.find(x => x.day === d.day).at, tz))}</b> <span class="note">${d.emails} first email${d.emails === 1 ? '' : 's'}${d.followups ? `, ${d.followups} follow-up${d.followups === 1 ? '' : 's'}` : ''}</span></summary><ul class="bplist">${rows(d.day)}</ul></details>`).join('')}
+    ${P.excluded.length ? `<div class="bpleft" data-testid="out-bulk-left"><h3>Left out (needs a personal detail) <span class="h2s">${P.excluded.length}</span></h3><ul>${P.excluded.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.reasons[0])}${x.reasons.length > 1 ? ` <span class="note">(+${x.reasons.length - 1} more)</span>` : ''} <span class="link" data-bpedit="${esc(x.id)}" data-kind="email">Fix</span></li>`).join('')}</ul></div>` : ''}
+    <div class="bpacts">${n ? '<button id="obpok" class="obulk-btn" data-testid="out-bulk-confirm">Confirm schedule</button>' : ''}<button class="ghost" id="obpno">Cancel</button></div>
+  </div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector('#obpno').onclick = close;
+  box.onclick = e => { if (e.target === box) close(); };
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  box.querySelector('.drawer').focus();
+  box.querySelectorAll('[data-bpedit]').forEach(el => el.onclick = () => { close(); O.view = 'item'; O.id = el.dataset.bpedit; O.kind = el.dataset.kind || 'email'; draw(); });
+  const ok = box.querySelector('#obpok');
+  ok && (ok.onclick = guardEl(async () => {
+    try { const r = await api('outreach/bulk-schedule', { planId: P.planId, confirmed: true }); close();
+      toast(`Scheduled ${r.sends} email${r.sends === 1 ? '' : 's'} for ${r.scheduled} firm${r.scheduled === 1 ? '' : 's'}${r.skipped.length ? `. ${r.skipped.length} changed since the preview and were left out` : ''}`); draw(); }
+    catch (e) { toast(e.message, 'err'); }
+  }));
 }
 
 function pollAccounts(n = 0) { const before = JSON.stringify(O.st?.accounts || []); O.timer = setTimeout(async () => { const s = await api('outreach/state').catch(() => null); if (s && JSON.stringify(s.accounts) !== before) { toast(`Connected ${s.accounts.at(-1)?.email || ''}`); return draw(); } if (n < 60) pollAccounts(n + 1); }, 3000); }

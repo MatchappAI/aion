@@ -2,7 +2,7 @@
 // one-time confirm code, sends, replies, documents and the LOI. server.mjs passes in what these routes use.
 import path from 'node:path';
 
-export const OUTREACH_POST = new Set(['outreach/settings', 'outreach/connect', 'outreach/disconnect', 'outreach/create', 'outreach/rewrite', 'outreach/edit', 'outreach/confirm', 'outreach/send', 'outreach/done', 'outreach/stage', 'outreach/sync', 'outreach/answer', 'outreach/answer-send', 'outreach/book', 'outreach/find-email', 'outreach/doc', 'outreach/doc-edit', 'outreach/doc-send', 'outreach/link-deal', 'outreach/batch', 'outreach/mock-reply', 'outreach/finish', 'outreach/delete', 'outreach/schedule', 'outreach/unschedule']);
+export const OUTREACH_POST = new Set(['outreach/settings', 'outreach/connect', 'outreach/disconnect', 'outreach/create', 'outreach/rewrite', 'outreach/edit', 'outreach/confirm', 'outreach/send', 'outreach/done', 'outreach/stage', 'outreach/sync', 'outreach/answer', 'outreach/answer-send', 'outreach/book', 'outreach/find-email', 'outreach/doc', 'outreach/doc-edit', 'outreach/doc-send', 'outreach/link-deal', 'outreach/batch', 'outreach/mock-reply', 'outreach/finish', 'outreach/delete', 'outreach/schedule', 'outreach/unschedule', 'outreach/bulk-preview', 'outreach/bulk-schedule', 'outreach/unschedule-all', 'outreach/pause-all']);
 
 /** Handles an /api/outreach/... request. Returns true when it answered, false when the server should carry on. */
 export async function outreachRoute(req, res, url, p, ctx) {
@@ -10,7 +10,7 @@ export async function outreachRoute(req, res, url, p, ctx) {
   if (req.method === 'GET') {
       // Outreach: its own board, senders and drafts (sends only from your connected senders in AION_SENDERS, only with your OK)
       if (req.method === 'GET' && p === 'outreach/state') return send(res, 200, { settings: OUT.settings(), accounts: GMAIL.accounts(), gmailReady: GMAIL.configured(), board: (() => { const { R, list } = ownerList(), off = new Map(R.outside.map(x => [`${x.search}|${x.entity}`, x.box.reasons.join('; ')])), on = new Map(list.map(x => [`${x.search}|${x.entity}`, x]));
-          return OUT.board().map(b => { const k = `${b.search}|${b.entity}`, r = on.get(k); return { ...b, outside: off.get(k) || null, rank: r?.nicheRank || null, track: r?.track || null, segmentLabel: r?.segmentLabel || null }; }); })(), ready: outreachReady(), suppressed: OUT.suppressed().length });
+          return OUT.board().map(b => { const k = `${b.search}|${b.entity}`, r = on.get(k); return { ...b, outside: off.get(k) || null, rank: r?.nicheRank || null, track: r?.track || null, segmentLabel: r?.segmentLabel || null }; }); })(), ready: outreachReady(), suppressed: OUT.suppressed().length, bulk: OUT.bulkSummary() });
       if (req.method === 'GET' && p === 'outreach/results') return send(res, 200, OUT.results());
       if (req.method === 'GET' && p === 'outreach/slots') { try { return send(res, 200, await OUT.openSlots()); } catch (e) { return send(res, 400, { error: e.message }); } }
       if (req.method === 'GET' && p === 'outreach/attachments') { try { return send(res, 200, { files: await OUT.listAttachments(url.searchParams.get('id')) }); } catch (e) { return send(res, 400, { error: e.message }); } }
@@ -54,6 +54,11 @@ export async function outreachRoute(req, res, url, p, ctx) {
         case 'outreach/send': { try { if (!b.saveOnly) CONFIRM.take(b.token, `step:${b.id}:${b.kind}`, OUT.sendContent(b.id, 'step', String(b.kind || ''))); return send(res, 200, await OUT.sendStep(b.id, b.kind, { confirmed: b.confirmed === true, saveOnly: !!b.saveOnly })); } catch (e) { return send(res, 400, { error: e.message }); } }
         // schedule = the same preview and one-time code as Send, then AION sends it at that time (you can cancel until then)
         case 'outreach/schedule': { try { const kind = String(b.kind || ''), at = new Date(b.at).toISOString(); CONFIRM.take(b.token, `schedule:${b.id}:${kind}:${at}`, OUT.scheduleContent(b.id, kind, at)); return send(res, 200, OUT.schedule(b.id, kind, at, { confirmed: true }).scheduled); } catch (e) { return send(res, 400, { error: e.message }); } }
+        // "Approve & schedule all": a preview of every email and its time (nothing scheduled yet), then your confirm
+        case 'outreach/bulk-preview': { try { return send(res, 200, OUT.planBulk()); } catch (e) { return send(res, 400, { error: e.message }); } }
+        case 'outreach/bulk-schedule': { try { return send(res, 200, OUT.bulkSchedule(b.planId, { confirmed: b.confirmed === true })); } catch (e) { return send(res, 400, { error: e.message }); } }
+        case 'outreach/unschedule-all': { try { return send(res, 200, { cancelled: OUT.cancelAllScheduled(), ...OUT.bulkSummary() }); } catch (e) { return send(res, 400, { error: e.message }); } }
+        case 'outreach/pause-all': { try { return send(res, 200, OUT.pauseAll(b.paused !== false)); } catch (e) { return send(res, 400, { error: e.message }); } }
         case 'outreach/unschedule': { try { return send(res, 200, OUT.unschedule(b.id, String(b.kind || '')).scheduled || {}); } catch (e) { return send(res, 400, { error: e.message }); } }
         case 'outreach/done': { try { return send(res, 200, OUT.markDone(b.id, b.kind, b.note)); } catch (e) { return send(res, 400, { error: e.message }); } }
         case 'outreach/stage': { try { return send(res, 200, OUT.setDealStage(b.id, b.stage, b.note)); } catch (e) { return send(res, 400, { error: e.message }); } }
