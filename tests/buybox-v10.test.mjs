@@ -43,17 +43,17 @@ test('v10 tiers: tier 1 = 3 points, tier 2 = 2 points', () => {
   assert.equal(a.parts.segment, 3); assert.equal(b.parts.segment, 2); assert.equal(a.score - b.score, 1);
 });
 
-test('platform rule: HR/finance/compliance/safety firms are platforms when clients are at least partly product companies; IT needs mostly', () => {
+test('platform rule: tier-2 B2B services are possible first companies whatever their clients; end market shown', () => {
   const hrProduct = rankOne({ ...base, company: 'HR Partners', industry: 'Outsourced HR', summary: 'Serves mostly manufacturers and distributors in Ohio.' });
   assert.equal(hrProduct.endMarket, 'yes'); assert.equal(hrProduct.role, 'platform'); assert.match(hrProduct.scores.fit.why, /possible platform/);
   const safetyMixed = rankOne({ ...base, company: 'SafeCo', industry: 'Workplace safety consulting', summary: 'Clients include manufacturers, hospitals and school districts.' });
   assert.equal(safetyMixed.endMarket, 'partly'); assert.equal(safetyMixed.role, 'platform');
   const itMixed = rankOne({ ...base, company: 'Byte Mix', industry: 'Managed IT services', summary: 'Clients include manufacturers, hospitals and law firms.' });
-  assert.equal(itMixed.endMarket, 'partly'); assert.equal(itMixed.role, 'add-on'); assert.equal(itMixed.scores.fit.label, 'Add-on target');
+  assert.equal(itMixed.endMarket, 'partly'); assert.equal(itMixed.role, 'platform');
   const itOther = rankOne({ ...base, company: 'Byte Care', industry: 'Managed IT services', summary: 'IT support for law firms and dental practices.' });
-  assert.equal(itOther.endMarket, 'no'); assert.equal(itOther.role, 'add-on');
+  assert.equal(itOther.endMarket, 'no'); assert.equal(itOther.role, 'platform');
   const unknown = rankOne({ ...base, company: 'Ledger Pros', industry: 'Outsourced bookkeeping services' });
-  assert.equal(unknown.endMarket, 'unknown'); assert.equal(unknown.role, 'add-on');
+  assert.equal(unknown.endMarket, 'unknown'); assert.equal(unknown.role, 'platform');
   // tier 1 is always a platform candidate, and serves product companies by definition
   const t1 = rankOne({ ...base, company: 'Shelf Co', industry: 'Retail placement broker' });
   assert.equal(t1.role, 'platform'); assert.equal(endMarket({ industry: 'Retail placement broker' }, 'retail_placement'), 'yes');
