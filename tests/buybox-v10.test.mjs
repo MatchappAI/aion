@@ -43,11 +43,13 @@ test('v10 tiers: tier 1 = 3 points, tier 2 = 2 points', () => {
   assert.equal(a.parts.segment, 3); assert.equal(b.parts.segment, 2); assert.equal(a.score - b.score, 1);
 });
 
-test('v10 platform rule: a tier-2 firm is a platform only when most clients are product companies; otherwise an add-on', () => {
+test('platform rule: HR/finance/compliance/safety firms are platforms when clients are at least partly product companies; IT needs mostly', () => {
   const hrProduct = rankOne({ ...base, company: 'HR Partners', industry: 'Outsourced HR', summary: 'Serves mostly manufacturers and distributors in Ohio.' });
   assert.equal(hrProduct.endMarket, 'yes'); assert.equal(hrProduct.role, 'platform'); assert.match(hrProduct.scores.fit.why, /possible platform/);
   const safetyMixed = rankOne({ ...base, company: 'SafeCo', industry: 'Workplace safety consulting', summary: 'Clients include manufacturers, hospitals and school districts.' });
-  assert.equal(safetyMixed.endMarket, 'partly'); assert.equal(safetyMixed.role, 'add-on'); assert.equal(safetyMixed.scores.fit.label, 'Add-on target');
+  assert.equal(safetyMixed.endMarket, 'partly'); assert.equal(safetyMixed.role, 'platform');
+  const itMixed = rankOne({ ...base, company: 'Byte Mix', industry: 'Managed IT services', summary: 'Clients include manufacturers, hospitals and law firms.' });
+  assert.equal(itMixed.endMarket, 'partly'); assert.equal(itMixed.role, 'add-on'); assert.equal(itMixed.scores.fit.label, 'Add-on target');
   const itOther = rankOne({ ...base, company: 'Byte Care', industry: 'Managed IT services', summary: 'IT support for law firms and dental practices.' });
   assert.equal(itOther.endMarket, 'no'); assert.equal(itOther.role, 'add-on');
   const unknown = rankOne({ ...base, company: 'Ledger Pros', industry: 'Outsourced bookkeeping services' });
@@ -101,6 +103,6 @@ test('re-scoring existing searches works on the new rules (fixture, never live d
   const by = Object.fromEntries([...R.ranked, ...R.offNiche, ...R.outside].map(x => [x.entity, x]));
   assert.deepEqual(R.ranked.map(x => x.entity).sort(), ['a', 'b', 'c', 'e']);
   assert.deepEqual(R.offNiche.map(x => x.entity), ['d'], 'executive search is opportunistic only');
-  assert.equal(by.a.parts.segment, 3); assert.equal(by.b.role, 'platform'); assert.equal(by.c.role, 'add-on'); assert.equal(by.e.endMarket, 'unknown');
+  assert.equal(by.a.parts.segment, 3); assert.equal(by.b.role, 'platform'); assert.equal(by.c.role, 'platform'); assert.equal(by.e.endMarket, 'unknown');
   assert.equal(R.ranked[0].entity, 'a', 'tier 1 ranks first, all else equal');
 });
