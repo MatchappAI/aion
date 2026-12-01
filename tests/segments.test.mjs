@@ -25,6 +25,7 @@ test('excluded: DTC growth, automation shops, ops advisory, recruiters, software
   assert.equal(segmentOf('Retail/CPG analytics and collaboration software. It is not a placement consulting firm.'), 'software');
   assert.equal(segmentOf(''), null);
   assert.deepEqual(THESIS.excluded.map(x => x.key), ['dtc', 'ops']);
+  assert.deepEqual(THESIS.opportunistic.map(x => x.key), ['staffing', 'peo']);
 });
 
 test('the summary only fills in when the label says nothing', () => {
@@ -41,11 +42,11 @@ test('US only: a foreign location or country domain is outside the buy box', () 
   assert.equal(buyBox({ ownership: 'founder-owned', size: 'About 20 employees', location: 'Toronto, Ontario' }).status, 'out');
 });
 
-test('ranking: all five segments weigh the same (v9), and the segment is labelled', () => {
+test('ranking: tier-1 segments weigh the same (3 points, v10), and the segment is labelled', () => {
   const sig = [{ key: 'partner_program', text: 'Partner program page', url: 'https://example.com/p', direction: 'for' }];
   const base = { ownership: 'founder-owned', size: 'About 20 employees', location: 'Austin, TX', score: 60, timing: { signals: sig } };
   const a = rankOne({ ...base, company: 'A', industry: 'Food brokerage for natural brands' }), b = rankOne({ ...base, company: 'B', industry: 'Amazon marketplace agency' });
-  assert.equal(a.segmentLabel, 'Retail placement'); assert.equal(b.segmentLabel, 'Marketplace agency');
+  assert.equal(a.segmentLabel, 'Retail sales & brokers'); assert.equal(b.segmentLabel, 'Marketplace & ecommerce');
   assert.equal(a.score, b.score); assert.equal(a.parts.segment, 3); assert.equal(b.parts.segment, 3);
 });
 

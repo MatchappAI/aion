@@ -16,10 +16,17 @@ function deal({ revenue = 8e6, normalized = 1.2e6, byCat = {}, dso = 50, quality
 const find = (rows, k) => rows.find(r => r.key === k);
 
 test('thesis constants: sector, size and language', () => {
-  assert.equal(THESIS.sector, 'B2B services for consumer-product companies');
-  assert.deepEqual(THESIS.segments.map(s => s.key), ['retail_placement', 'marketplace', 'strategy', 'supply_chain', 'manufacturing']);
+  assert.equal(THESIS.sector, 'B2B services for the product economy');
+  assert.equal(THESIS.version, '10.0');
+  assert.deepEqual(THESIS.segments.map(s => s.key), ['retail_placement', 'marketplace', 'supply_chain', 'strategy', 'manufacturing']);
+  assert.deepEqual(THESIS.secondary.map(s => s.key), ['hr', 'finance', 'compliance', 'safety', 'it', 'staffing_specialized']);
   assert.deepEqual(ACTIVE_SUBSECTORS, ['ecommerce']);
-  assert.deepEqual([THESIS.ebitda.min, THESIS.ebitda.max, THESIS.ebitda.priorityMin, THESIS.ebitda.priorityMax], [1e6, 5e6, 1e6, 5e6]);
+  assert.deepEqual([THESIS.ebitda.min, THESIS.ebitda.max, THESIS.ebitda.priorityMin, THESIS.ebitda.priorityMax], [750e3, 5e6, 1e6, 2e6]);
+  // v10 wording: no price multiple anywhere in the buy box text, the new size range and the platform-then-holding-company path
+  const all = [THESIS.short, THESIS.long, THESIS.pitchShort, THESIS.oneLine, THESIS.sizeLabel, ...THESIS.edge].join(' ');
+  assert.doesNotMatch(all, /\d(\.\d)?\s?[×x]\b/);
+  assert.match(THESIS.long, /\$750K–\$5M/); assert.match(THESIS.long, /\$1–2M/); assert.match(THESIS.long, /holding company/);
+  assert.match(THESIS.short, /outsourced HR, finance and accounting, compliance, safety, IT and specialized contract staffing/);
   assert.ok(!/general services/i.test(THESIS.long + THESIS.short));
   assert.deepEqual(Object.keys(SUBSECTORS), ['engineering', 'supply_chain', 'compliance', 'testing', 'implementation', 'talent', 'ecommerce']);
 });

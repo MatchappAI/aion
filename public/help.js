@@ -15,7 +15,7 @@ const TROUBLE = [
 export function mountHelp(main) {
   main.innerHTML = `<div class="ps help">
     <h1>How to use AION</h1>
-    <p class="lede2">AION buys US B2B services and consulting firms for consumer-product companies (retail sales and brokers, marketplace agencies, CPG strategy and analytics, supply chain and manufacturing consulting) that make about $1–5M a year in documented profit, at 2.5× or less, run by a team rather than one person. Use it to find owners, write to them, and turn a firm’s books into a plan. Everything stays on this computer.</p>
+    <p class="lede2">AION buys US B2B services firms for the product economy first (retail sales and brokers, marketplace and ecommerce, sourcing, procurement and supply chain, CPG strategy, manufacturing consulting), and also outsourced HR, finance, compliance, safety, IT and specialized contract staffing firms, that make about $750K–$5M a year in documented profit ($1–2M is the sweet spot), run by a team rather than one person. One company first, then add-ons and a holding company. Use it to find owners, write to them, and turn a firm’s books into a plan. Everything stays on this computer.</p>
     <div class="helpgrid">
       <section class="panel"><h3>1. Find owners <span class="note">Search &amp; Outreach</span></h3><ol>
         <li><b>Owners to contact</b> lists only strong fits: a clear, sourced sign from the last 18 months that the owner wants to sell (said so, retirement, succession, the founder stepping back or having died) or asked for an investor. Seller intent reads <b>Confirmed</b>, <b>Documented transition</b> or <b>Speculative</b>; it is never a made-up probability.</li>

@@ -1,5 +1,5 @@
 {
-  "_note": "Copy to private/config.json (git-ignored) and set your own values. Without it AION uses these neutral examples.",
+  "_note": "Copy to private/config.json (git-ignored) and set your own values. Without it AION uses these neutral examples. price.target = the multiple of adjusted EBITDA you aim for (keep it below the cap); price.cap = the walk-away total price, counting any seller note and earnout at their maximum. Prices never appear in outreach text.",
   "price": {
     "target": 4,
     "cap": 5

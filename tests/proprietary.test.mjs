@@ -84,9 +84,10 @@ test('buy box: independent and the right size, or set aside', () => {
   assert.equal(c.status, 'check'); assert.deepEqual(c.reasons, ['Ownership not confirmed', 'US location not confirmed', 'Size not confirmed']);
 });
 
-test('buy box: headcount must fit $1–5M profit (v9), not just 10–300 people', () => {
-  const small = buyBox({ ownership: 'founder-owned', size: 'About 12 employees', location: 'Boca Raton, FL' });
-  assert.equal(small.status, 'check'); assert.ok(small.reasons.some(r => /under \$1M profit/.test(r)));
+test('buy box: headcount must fit $750K–5M profit (v10), not just 10–300 people', () => {
+  const small = buyBox({ ownership: 'founder-owned', size: 'About 11 employees', location: 'Boca Raton, FL' });
+  assert.equal(small.status, 'check'); assert.ok(small.reasons.some(r => /under \$750K profit/.test(r)));
+  assert.equal(buyBox({ ownership: 'founder-owned', size: 'About 13 employees', location: 'Boca Raton, FL' }).status, 'in'); // was "may be under $1M" in v9
   assert.equal(buyBox({ ownership: 'founder-owned', size: 'About 6 employees', location: 'Boca Raton, FL' }).status, 'out');
   const wide = buyBox({ ownership: 'founder-owned', size: '201-500 employees', location: 'Nashville, TN' });
   assert.equal(wide.status, 'check'); assert.ok(wide.reasons.some(r => /too big/.test(r)));
