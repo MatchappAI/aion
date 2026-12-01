@@ -46,7 +46,7 @@ test('ranking: tier-1 segments weigh the same (3 points, v10), and the segment i
   const sig = [{ key: 'partner_program', text: 'Partner program page', url: 'https://example.com/p', direction: 'for' }];
   const base = { ownership: 'founder-owned', size: 'About 20 employees', location: 'Austin, TX', score: 60, timing: { signals: sig } };
   const a = rankOne({ ...base, company: 'A', industry: 'Food brokerage for natural brands' }), b = rankOne({ ...base, company: 'B', industry: 'Amazon marketplace agency' });
-  assert.equal(a.segmentLabel, 'Retail sales & brokers'); assert.equal(b.segmentLabel, 'Marketplace & ecommerce');
+  assert.equal(a.segmentLabel, 'Retail sales, brokers & merchandising'); assert.equal(b.segmentLabel, 'Marketplace & ecommerce');
   assert.equal(a.score, b.score); assert.equal(a.parts.segment, 3); assert.equal(b.parts.segment, 3);
 });
 
