@@ -32,7 +32,7 @@ test('v10 staffing: specialized contract staffing is tier 2; perm, executive sea
   for (const k of ['staffing', 'peo']) assert.ok(!inSegment(k), `${k} is opportunistic only, never in the box`);
   assert.ok(!inNiche({ industry: 'Retained executive search' }));
   assert.ok(inNiche({ industry: 'IT contract staffing' }));
-  assert.match(THESIS.opportunistic.map(x => x.label).join(' '), /opportunistic only/);
+  assert.match(THESIS.opportunistic.map(x => x.label).join(' '), /Track 3/); // v13: recruiting and PEOs moved to Track 3 (DMV or remote only)
 });
 
 test('v10 tiers: tier 1 = 3 points, tier 2 = 2 points', () => {

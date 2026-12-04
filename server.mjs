@@ -731,6 +731,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, { error: 'unknown endpoint' });
     }
     // the browser gets the same price guide as the server (from private/config.json when present); only this computer sees it
+    // v13: the canonical strategy and the underwriting engine are browser-safe modules that thesis.mjs imports
+    if (url.pathname === '/strategy.mjs' || url.pathname === '/underwrite.mjs') return send(res, 200, fs.readFileSync(path.join(ROOT, 'lib', url.pathname.slice(1)), 'utf8'), 'text/javascript');
     if (url.pathname === '/thesis.mjs') return send(res, 200, `${fs.readFileSync(path.join(ROOT, 'lib', 'thesis.mjs'), 'utf8')}\nconfigure(${JSON.stringify(browserConfig())});\n`, 'text/javascript');
     let f = path.normalize(path.join(PUB, url.pathname === '/' ? 'index.html' : url.pathname));
     if (!(f === PUB || f.startsWith(PUB + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return send(res, 404, 'Not found', 'text/plain');

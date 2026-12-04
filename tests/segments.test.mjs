@@ -18,13 +18,13 @@ test('excluded: DTC growth, automation shops, ops advisory, recruiters, software
   assert.equal(segmentOf('Ecommerce automation agency: Amazon FBA, Shopify dropshipping'), 'dtc');
   assert.equal(segmentOf('Ecommerce managed services and consulting (Shopify, Magento, WooCommerce, email, SEO)'), 'dtc');
   assert.equal(segmentOf('Workforce productivity and operational management consulting (retail, supply chain). Not retail placement.'), 'supply_chain'); // consulting: second tier (2026-11-08)
-  assert.equal(segmentOf('3PL fulfillment services and warehousing'), 'ops'); // an operator: still out
+  assert.equal(segmentOf('3PL fulfillment services and warehousing'), 'logistics_3pl'); // v13: an asset-light operator is Track 1
   assert.equal(segmentOf('Lean manufacturing consulting for plants'), 'manufacturing');
   assert.equal(segmentOf('Revenue growth management and trade promotion consulting for CPG brands'), 'strategy');
   assert.equal(segmentOf('Executive recruiting for retail and consumer brands'), 'staffing');
   assert.equal(segmentOf('Retail/CPG analytics and collaboration software. It is not a placement consulting firm.'), 'software');
   assert.equal(segmentOf(''), null);
-  assert.deepEqual(THESIS.excluded.map(x => x.key), ['dtc', 'ops']);
+  assert.deepEqual(THESIS.excluded.map(x => x.key), ['ops']); assert.deepEqual(THESIS.adjacent.map(x => x.key), ['dtc']); // v13: ecommerce agencies in Track 2
   assert.deepEqual(THESIS.opportunistic.map(x => x.key), ['staffing', 'peo']);
 });
 
@@ -60,6 +60,6 @@ test('fit: a firm in another buy-box segment is not capped by the search’s seg
   const { fitFor } = await import('../lib/search/rank.mjs');
   const B = [{ key: 'retail_placement_focus', weight: 3, status: 'mismatch', must: true }, { key: 'size_fit', weight: 2, status: 'strong', must: true }, { key: 'founder_owned', weight: 2, status: 'strong' }];
   assert.deepEqual(fitFor({ score: 40, breakdown: B }, 'strategy'), { fit: 100, recounted: true });
-  assert.equal(fitFor({ score: 40, breakdown: B }, 'dtc').recounted, false);
+  assert.equal(fitFor({ score: 40, breakdown: B }, 'ops').recounted, false);
   assert.equal(fitFor({ score: 40, breakdown: [...B, { key: 'likely_available_to_buy', weight: 3, status: 'mismatch', must: true }] }, 'strategy').fit, 40);
 });
