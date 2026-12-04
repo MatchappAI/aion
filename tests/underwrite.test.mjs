@@ -194,3 +194,22 @@ test('track order, sourcing shares and thresholds match the 2026-12-03 brief', (
   assert.ok(STRATEGY.financing.coreProhibited.includes('Required real estate purchases'));
   const w = STRATEGY.scoring.weights; assert.ok(Math.abs(Object.values(w).reduce((a, b) => a + b, 0) - 1) < 1e-9);
 });
+
+test('roll-up: equity tranches reconcile, add-ons carry their own debt, no multiple expansion', async () => {
+  const { rollup, holdVsSell } = await import('../lib/underwrite.mjs');
+  const r = rollup(t1Base());
+  assert.equal(r.deals.length, 4);
+  assert.ok(Math.abs(r.equityIn - (underwrite(t1Base()).runs[r.platformScenario].st.sources.equity + r.deals.reduce((t, d) => t + d.equity, 0))) < 1);
+  for (const a of r.addOnDscr) assert.ok(a.dscr >= 1.95, `add-on DSCR ${a.dscr}`);
+  assert.ok(Math.abs(r.exitMultiple - (8.4e6 + 4 * 1.75e6) / (2.1e6 + 4 * 0.5e6)) < 1e-9, 'exit at the blended entry multiple');
+  const down = rollup(t1Base(), { decline: 0.2 });
+  assert.ok(down.investorMoic < r.investorMoic);
+  const hv = holdVsSell(t1Base());
+  assert.equal(hv.sell5.rows.length, 5); assert.equal(hv.hold10.rows.length, 10);
+});
+
+test('refinancing failure: with no working-capital line, a 15-day payment delay sinks the illustrative distributor', () => {
+  const d = t1Base(), st = structure(d, 'A', 2.1e6), sc = debtSchedule(st);
+  assert.equal(liquidity(d, st, sc, 2.1e6, { noLine: true, dsoAddDays: 15 }).shortfall, true);
+  assert.equal(liquidity(d, st, sc, 2.1e6, { dsoAddDays: 15, ebitdaDecline: 0.2 }).shortfall, false);
+});

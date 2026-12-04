@@ -1,5 +1,14 @@
 # Changelog
 
+## December 3, 2026 (strategy v13.0: three tracks, financing flexibility, underwriting engine)
+- Canonical strategy in `lib/strategy.mjs` + `config/aion-strategy.json` (tracks, thresholds, financing preference, operational coverage, scoring, hard gates, statuses).
+- New `lib/underwrite.mjs`: normalized EBITDA, CFADS-based DSCR, borrowing base, sources and uses (A/B/C/D/SBA), debt schedules, stresses, monthly and 13-week liquidity, returns and founder waterfall, coverage assessment, scoring, roll-up and hold-vs-sell.
+- Track 1 asset-backed classifier (distribution, packaging, co-packing, freight brokerage, 3PL, specialty manufacturing); Track 3 = DMV or remote; per-track size rules; ecommerce (DTC) agencies back in as Track 2 adjacent; 3PL and freight brokerage moved from excluded to Track 1; trucking fleets stay out.
+- A GM is no longer required anywhere (still a ranking bonus); coverage of daily responsibilities is the rule.
+- Commercial debt allowed: asset-based non-PG first, other non-SBA next, SBA allowed but less preferred. Owner-facing funding line no longer says "no SBA loan".
+- Screening guides follow the strategy (downside DSCR 1.5x, retention 85%).
+- Tests: 22 new underwriting tests incl. the nine required cases; existing tests updated only where v13 changed the rule.
+
 ## November 8, 2026 (second pass)
 - Sends: one send per preview (a second preview's code stops working once the email goes); only listed email and document kinds; invites, replies and documents re-check opt-outs, closed outreach and today's limit; all sends run one at a time; a sent email is recorded even if Gmail's follow-up look-up fails.
 - Replies: "not interested now, maybe in a few years" is a not-now; "don't email me" and "please stop" are opt-outs; out-of-office answers don't stop follow-ups; bounces come only from the mail system.

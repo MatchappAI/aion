@@ -1,14 +1,22 @@
-# AION: find, contact and value ecommerce consulting firms to buy (runs on your Mac)
+# AION: find, underwrite, contact and value businesses to buy (runs on your Mac)
 
-AION is a permanent-capital holding company that buys founder-owned **ecommerce consulting** firms, buyout first (the whole firm, or a majority stake). This app is its working tool: it finds firms **before** they are marketed for sale, ranks the owners, writes personal outreach that you approve one email at a time, and turns a seller's books into real profit, a price and a plan.
+AION is a founder-led, AI-enabled buy-and-build platform. It buys one excellent, profitable B2B business serving the physical product economy, which the founder runs as CEO, then adds complementary businesses and may become a long-term holding company. AION has not bought a business, raised a fund or secured financing.
 
-**Buy box (`lib/thesis.mjs`):** US, founder- or family-owned, about $500K–$5M yearly profit (EBITDA; first deal $500K–$1.5M), roughly 5–150 people. Three segments, in order:
+**Canonical strategy: `lib/strategy.mjs`** (exported to `config/aion-strategy.json` by `node scripts/export-strategy.mjs`; a test keeps them in sync). Tracks, thresholds, financing policy, operational coverage, scoring weights, hard gates and statuses all come from there. `lib/thesis.mjs` holds the wording and segment classifier built on it.
 
-1. **Retail placement:** food and consumer-goods brokers, sales agencies and retail-entry consultants who get brands onto shelves.
-2. **Marketplace agencies:** firms that run brands on Amazon, Walmart.com, Target Plus, TikTok Shop and other marketplaces.
-3. **Ecommerce strategy & analytics:** omnichannel strategy, digital shelf, retail media and sales analytics consultancies.
+**Acquisition tracks (strategy v13.0, 2026-12-03):**
+1. **Track 1: asset-backed physical product economy (best fit, priority; about 50% of sourcing).** Packaging, industrial, consumables, safety and sanitation, ingredients and wholesale distribution; labels and specialty packaging; contract packaging; freight brokerage; 3PL without buying real estate; specialty manufacturing with manageable capex. US-wide, $750K–$5M normalized EBITDA ($1–3M preferred), below 5x (3–4x preferred).
+2. **Track 2: asset-light services and consulting (about 35%).** The full earlier services thesis: retail sales agencies, food brokers and reps, merchandising, ecommerce and marketplace agencies, CPG consulting and analytics, sourcing, procurement and supply chain, manufacturing consulting, and complementary outsourced HR, finance, compliance, safety, IT and specialized staffing. Same size and price rules.
+3. **Track 3: exceptional opportunistic deals (about 15%).** Any durable industry in the DMV or remote-operable, from $300K EBITDA at about 2x or less, fully independent daily operations.
 
-Not in the buy box: DTC growth agencies (paid social, SEO, store builds), 3PL / operations advisory, recruiters, software companies.
+**Operating rule:** a GM is welcome but not required. Every essential daily responsibility must be covered by people who stay, a transferable system or a costed transition plan. *"If the current owner disappeared for 30 days, what would stop working?"*
+
+**Financing preference:** 1) asset-based debt with no personal guarantee, 2) other non-SBA structures (equity, seller note, conventional non-PG debt), 3) SBA (allowed, less preferred; its personal guarantee is insured). No real estate purchases; no personal guarantee on non-SBA debt.
+
+## Underwriting engine (`lib/underwrite.mjs`)
+Normalized EBITDA (documented add-backs only, market CEO cost, SDE never used as EBITDA) → cash available for debt service → borrowing base (eligible, not gross, collateral; reserves, excess availability and post-close needs protected) → sources and uses for scenarios A (equity + seller note), B (+ asset-based), C (mostly seller-financed), D (conventional) and SBA → debt schedules → DSCR (worst of years 1–3) and EBITDA stresses −10/−20/−30/−40% → monthly and 13-week liquidity under combined stress → returns and founder waterfall → operational coverage → score (weights 20/20/20/15/15/10) with hard gates and statuses (Priority, Qualified, Diligence required, Watchlist, Rejected, Under LOI, Closed, Archived). Unknown hard-gate facts give "Diligence required", never a pass. Roll-up (5 and 10 years) and hold-versus-sell are in the same file.
+- `node scripts/model-export.mjs out.json` runs the engine on the illustrative cases for the Excel model (`~/Desktop/AION/AION Financial Model v14.xlsx`, built by `proofbook/research/compounding/model_v14_workbook.py`).
+- `node scripts/deal-register.mjs workspace/searches out.json` re-tags every saved opportunity by track (read-only).
 
 ## The two tools
 
