@@ -213,3 +213,18 @@ test('refinancing failure: with no working-capital line, a 15-day payment delay 
   assert.equal(liquidity(d, st, sc, 2.1e6, { noLine: true, dsoAddDays: 15 }).shortfall, true);
   assert.equal(liquidity(d, st, sc, 2.1e6, { dsoAddDays: 15, ebitdaDecline: 0.2 }).shortfall, false);
 });
+
+test('Track 1 classifier: common distributor wordings (Dec 4 search results)', async () => {
+  const { segmentOf } = await import('../lib/thesis.mjs');
+  const cases = [
+    ['Jan/san (janitorial and sanitation) distribution', 'family-owned distributor with a warehouse and delivery logistics', 'consumables_dist'],
+    ['Janitorial and paper supply', '', 'consumables_dist'],
+    ['Chemicals and janitor supplies', '', 'consumables_dist'],
+    ['Fluid power, industrial automation and process control distribution, with parts, service and repair', '', 'industrial_dist'],
+    ['Bearings, mechanical power transmission and motion control distribution (MRO / industrial components)', '', 'industrial_dist'],
+    ['Wholesale packaging materials, industrial paper and packaging equipment distribution', '', 'packaging_dist'],
+  ];
+  for (const [i, s, want] of cases) assert.equal(segmentOf(i, s), want, i);
+  assert.equal(segmentOf('Supply chain consulting for distributors', ''), 'supply_chain');
+  assert.notEqual(segmentOf('Packaging consulting and design agency', ''), 'packaging_dist');
+});
