@@ -16,3 +16,6 @@ private/
 # local QA pass 2026-11-16: screenshots and notes show real firms, owners and your settings; keep off the public repo
 qa-evidence/
 QA_REPORT.md
+
+# Claude Code local worktrees
+.claude/
